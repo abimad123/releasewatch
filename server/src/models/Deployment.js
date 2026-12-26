@@ -9,7 +9,7 @@ const deploymentSchema = new Schema({
   environment: { type: String, required: true, enum: ['production', 'staging', 'development'] },
   status: { type: String, enum: ['planned', 'approved', 'rejected', 'deployed', 'failed', 'rolled_back'], default: 'planned' },
   notes: { type: String, maxLength: 1000 },
-  checklist: [{ key: String, label: String, mandatory: Boolean, completed: Boolean, completedAt: Date, completedBy: Schema.Types.ObjectId }],
+  checklist: [{ key: { type: String, required: true }, label: { type: String, required: true }, mandatory: { type: Boolean, default: true }, completed: { type: Boolean, default: false }, completedAt: Date, completedBy: { type: Schema.Types.ObjectId, ref: 'User' } }],
   risk: { // Single embedded object, not an array
     score: { type: Number, min: 0, max: 100 },
     level: { type: String, enum: ['LOW', 'MEDIUM', 'HIGH'] },
