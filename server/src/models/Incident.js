@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Schema } from 'mongose';
+const { Schema } = mongoose;
 
 const incidentSchema = new Schema({
   serviceId: { type: mongoose.Schema.Types.ObjectId, ref: 'Service', required: true },
@@ -12,7 +12,6 @@ const incidentSchema = new Schema({
   rootCause: { type: String, maxLength: 1000 },
   detectedAt: { type: Date, default: Date.now },
   resolvedAt: { type: Date },
-  indexes: [],
 }, {
   timestamps: true,
 });

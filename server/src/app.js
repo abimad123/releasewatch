@@ -7,10 +7,9 @@ import express from 'express';
 import rateLimit from 'express-rate-limit';
 import mongoSanitize from 'express-mongo-sanitize';
 import env from './config/env.js';
-import connectDb from './config/db.js';
-import errorHandler from './middleware/errorHandler.js';
-import { sendData, paginateMeta } from './utils/ApiResponse.js';
-import { notFoundHandler } from './middleware/errorHandler.js';
+import { sendData } from './utils/ApiResponse.js';
+import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
+import apiRoutes from './routes/index.routes.js';
 
 const app = express();
 
@@ -27,15 +26,17 @@ const generalLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 300, message: 
 app.use('/api/v1/auth', authLimiter);
 app.use('/api/v1/', generalLimiter);
 
+// Mount all API routes (auth, services, deployments, incidents, activity)
+app.use('/api/v1', apiRoutes);
+
 // Health / liveness probe — unauthenticated
 app.get('/api/v1/health', (req, res) => sendData(res, 200, { ok: true }));
 
-// NOTE: Routes are mounted by routes/index.js; see that file for the full API contract.
-
-// 404 handler for routes not matched above
-app.use('/api/v1/', notFoundHandler);
+// 404 handler for unmatched routes
+app.use(notFoundHandler);
 
 // Centralised error handler — always mounted last
 app.use(errorHandler);
 
 export { app };
+export default app;

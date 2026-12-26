@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Schema } from 'mongose';
+const { Schema } = mongoose;
 
 const deploymentSchema = new Schema({
   serviceId: { type: mongoose.Schema.Types.ObjectId, ref: 'Service', required: true },
@@ -10,26 +10,24 @@ const deploymentSchema = new Schema({
   status: { type: String, enum: ['planned', 'approved', 'rejected', 'deployed', 'failed', 'rolled_back'], default: 'planned' },
   notes: { type: String, maxLength: 1000 },
   checklist: [{ key: String, label: String, mandatory: Boolean, completed: Boolean, completedAt: Date, completedBy: ObjectId }],
-  risk: [{ score: Number, level: String, factors: [{ key: String, weight: Number, normalized: Number, contribution: Number }], computedAt: Date }],
+  risk: { // Single embedded object, not an array
+    score: { type: Number, min: 0, max: 100 },
+    level: { type: String, enum: ['LOW', 'MEDIUM', 'HIGH'] },
+    factors: [{ key: String, weight: Number, normalized: Number, contribution: Number }],
+    computedAt: { type: Date },
+  },
   requestedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   approvedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   approvedAt: { type: Date },
   rejectedReason: { type: String, maxLength: 500 },
   deployedAt: { type: Date },
   rolledBackAt: { type: Date },
-  indexes: [],
 }, {
   timestamps: true,
 });
 
-deploymentSchema.index({ serviceId: 1 }, { unique: true });
+deploymentSchema.index({ serviceId: 1 }); // non-unique: a service may have many deployments
 deploymentSchema.index({ owner: 1, status: 1 });
 deploymentSchema.index({ createdAt: -1 });
-
-// Denormalised fields for ownership scoping
-deploymentSchema.pre('save', function () {
-  if (!this.isModified()) return;
-  // no extra logic here
-});
 
 export default mongoose.model('Deployment', deploymentSchema);

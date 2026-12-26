@@ -1,5 +1,6 @@
 // Centralised error handler: unknown -> INTERNAL 500, otherwise map ApiError to the envelope.
-// eslint-disable-next-line no-unused-vars
+import { ApiError } from '../utils/ApiError.js';
+
 export function errorHandler(err, req, res, next) {
   if (res.headersSent) return next(err);
   if (err instanceof SyntaxError) {
@@ -17,8 +18,7 @@ export function notFoundHandler(req, res, next) {
   next(new ApiErrorNotFound(req.path));
 }
 
-import { ApiError } from '../utils/ApiError.js';
-class ApiErrorNotFound extends ApiError {
+export class ApiErrorNotFound extends ApiError {
   constructor(path) {
     super(404, 'NOT_FOUND', 'Route not found');
   }
