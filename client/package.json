@@ -1,0 +1,9 @@
+{
+  "name": "releasewatch-client",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build", "test": "vitest run", "test:watch": "vitest" },
+  "dependencies": { "@vitejs/plugin-react": "latest", "vite": "latest", "react": "latest", "react-dom": "latest", "react-router-dom": "latest", "lucide-react": "^0.468.0", "tailwindcss": "^4.0.0", "@tailwindcss/vite": "^4.0.0" },
+  "devDependencies": { "vitest": "latest", "jsdom": "latest", "@testing-library/react": "^16.1.0", "@testing-library/user-event": "^14.5.2", "@testing-library/jest-dom": "^6.6.3" }
+}
