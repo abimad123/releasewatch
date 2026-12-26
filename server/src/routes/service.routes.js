@@ -1,14 +1,15 @@
 import express from 'express';
 import { getAll, getById, create, update, remove, updateHealth } from '../controllers/service.controller.js';
-import { getAllValidator, getByIdValidator, createValidator, updateValidator } from '../validators/service.validator.js';
+import { getAllValidator, getByIdValidator, createValidator, updateValidator, deleteValidator, healthValidator } from '../validators/service.validator.js';
 import { authenticate } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
 
 const router = express.Router();
 
 // All service routes require authentication
 router.use(authenticate);
 
-router.get('/', getAllValidator, async (req, res, next) => {
+router.get('/', getAllValidator, validate, async (req, res, next) => {
   try {
     await getAll(req, res, next);
   } catch (err) {
@@ -16,7 +17,7 @@ router.get('/', getAllValidator, async (req, res, next) => {
   }
 });
 
-router.get('/:id', getByIdValidator, async (req, res, next) => {
+router.get('/:id', getByIdValidator, validate, async (req, res, next) => {
   try {
     await getById(req, res, next);
   } catch (err) {
@@ -24,7 +25,7 @@ router.get('/:id', getByIdValidator, async (req, res, next) => {
   }
 });
 
-router.post('/', createValidator, async (req, res, next) => {
+router.post('/', createValidator, validate, async (req, res, next) => {
   try {
     await create(req, res, next);
   } catch (err) {
@@ -32,7 +33,7 @@ router.post('/', createValidator, async (req, res, next) => {
   }
 });
 
-router.patch('/:id', updateValidator, async (req, res, next) => {
+router.patch('/:id', updateValidator, validate, async (req, res, next) => {
   try {
     await update(req, res, next);
   } catch (err) {
@@ -40,7 +41,7 @@ router.patch('/:id', updateValidator, async (req, res, next) => {
   }
 });
 
-router.delete('/:id', async (req, res, next) => {
+router.delete('/:id', deleteValidator, validate, async (req, res, next) => {
   try {
     await remove(req, res, next);
   } catch (err) {
@@ -48,7 +49,7 @@ router.delete('/:id', async (req, res, next) => {
   }
 });
 
-router.patch('/:id/health', async (req, res, next) => {
+router.patch('/:id/health', healthValidator, validate, async (req, res, next) => {
   try {
     await updateHealth(req, res, next);
   } catch (err) {
