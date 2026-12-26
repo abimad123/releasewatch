@@ -18,6 +18,9 @@ export async function register(req, res, next) {
     const token = jwt.sign({ sub: user._id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '2h' });
     sendData(res, 201, { user: { id: user._id, name: user.name, email: user.email, role: user.role }, token });
   } catch (err) {
+    if (err.code === 11000 && err.keyPattern?.email) {
+      return next(new ApiError(409, 'VALIDATION_ERROR', 'Email already registered'));
+    }
     next(err);
   }
 }
@@ -43,7 +46,15 @@ export async function login(req, res, next) {
 export async function me(req, res, next) {
   try {
     const user = await User.findById(req.user._id).select('-passwordHash').lean();
-    sendData(res, 200, { user });
+    const profile = user && {
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    };
+    sendData(res, 200, { user: profile });
   } catch (err) {
     next(err);
   }

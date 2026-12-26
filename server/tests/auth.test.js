@@ -55,6 +55,8 @@ describe('POST /api/v1/auth/login', () => {
       .send({ email: 'test@example.com', password: 'password123' });
     assert.equal(res.status, 200);
     assert.ok(res.body.data.token);
+    assert.equal(res.body.data.user.email, 'test@example.com');
+    assert.equal(Object.hasOwn(res.body.data.user, 'passwordHash'), false);
   });
 
   it('rejects wrong password', async () => {
@@ -78,6 +80,29 @@ describe('GET /api/v1/auth/me', () => {
     const token = reg.body.data.token;
     const res = await base.get('/api/v1/auth/me').set('Authorization', `Bearer ${token}`);
     assert.equal(res.status, 200);
-    assert.ok(res.body.data.user);
+    assert.deepEqual(res.body.data.user, {
+      _id: reg.body.data.user.id,
+      name: 'Test User',
+      email: 'test@example.com',
+      role: 'engineer',
+      createdAt: res.body.data.user.createdAt,
+      updatedAt: res.body.data.user.updatedAt,
+    });
+    assert.equal(Object.hasOwn(res.body.data.user, 'passwordHash'), false);
+  });
+
+  it('rejects invalid tokens', async () => {
+    const res = await base.get('/api/v1/auth/me').set('Authorization', 'Bearer invalid-token');
+    assert.equal(res.status, 401);
+  });
+
+  it('rejects tokens for deleted users', async () => {
+    const User = (await import('../src/models/User.js')).default;
+    const reg = await base.post('/api/v1/auth/register')
+      .send({ name: 'Test User', email: 'test@example.com', password: 'password123' });
+    await User.deleteOne({ email: 'test@example.com' });
+    const res = await base.get('/api/v1/auth/me')
+      .set('Authorization', `Bearer ${reg.body.data.token}`);
+    assert.equal(res.status, 401);
   });
 });
