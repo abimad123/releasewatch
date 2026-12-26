@@ -10,7 +10,7 @@ const serviceSchema = new Schema({
   healthNote: { type: String, maxLength: 300 },
   lastHealthCheckAt: { type: Date },
   tags: [{ type: String }],
-  owner: { type: mongoose.Types.ObjectId, ref: 'User', required: true },
+  owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
 }, {
   timestamps: true,
 });

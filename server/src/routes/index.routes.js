@@ -7,10 +7,10 @@ import activityRoutes from './activity.routes.js';
 
 const router = express.Router();
 
-router.use('/api/v1/auth', authRoutes);
-router.use('/api/v1/services', serviceRoutes);
-router.use('/api/v1/deployments', deploymentRoutes);
-router.use('/api/v1/incidents', incidentRoutes);
-router.use('/api/v1/activity', activityRoutes);
+router.use('/auth', authRoutes);
+router.use('/services', serviceRoutes);
+router.use('/deployments', deploymentRoutes);
+router.use('/incidents', incidentRoutes);
+router.use('/activity', activityRoutes);
 
 export default router;

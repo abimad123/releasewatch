@@ -3,10 +3,11 @@ import { register, login } from '../controllers/auth.controller.js';
 import { register as registerValidator, login as loginValidator } from '../validators/auth.validator.js';
 import { authenticate } from '../middleware/auth.js';
 import { sendData } from '../utils/ApiResponse.js';
+import { validate } from '../middleware/validate.js';
 
 const router = express.Router();
 
-router.post('/register', registerValidator, async (req, res, next) => {
+router.post('/register', registerValidator, validate, async (req, res, next) => {
   try {
     await register(req, res, next);
   } catch (err) {
@@ -14,7 +15,7 @@ router.post('/register', registerValidator, async (req, res, next) => {
   }
 });
 
-router.post('/login', loginValidator, async (req, res, next) => {
+router.post('/login', loginValidator, validate, async (req, res, next) => {
   try {
     await login(req, res, next);
   } catch (err) {
