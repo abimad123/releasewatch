@@ -6,6 +6,10 @@ export const DEFAULT_CHECKLIST = Object.freeze([
   { key: 'monitoring_ready', label: 'Monitoring readiness confirmed', mandatory: true, completed: false },
 ]);
 
+// Recalculate active, decision-relevant records. Rejected and rolled-back records are terminal history.
+export const RISK_RECALCULATION_STATUSES = Object.freeze(['planned', 'approved', 'deployed', 'failed']);
+export const OPEN_INCIDENT_STATUSES = Object.freeze(['open', 'investigating']);
+
 // Normalization maps are fixed so the same deployment context always yields the same score.
 export const normalizeRiskFactors = ({ environment, changeType, serviceHealth, openIncidents, incompleteChecklist, rollbackHistory }) => {
   const environmentMap = { development: 0.1, staging: 0.5, production: 1 };

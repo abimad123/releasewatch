@@ -3,13 +3,14 @@ import Service from '../models/Service.js';
 import Incident from '../models/Incident.js';
 import ActivityLog from '../models/ActivityLog.js';
 import { ApiError } from '../utils/ApiError.js';
-import { calculateRisk, DEFAULT_CHECKLIST } from '../services/riskAssessment.js';
+import { calculateRisk, DEFAULT_CHECKLIST, OPEN_INCIDENT_STATUSES } from '../services/riskAssessment.js';
+import { recalculateServiceDeploymentRisks } from '../services/deploymentRiskUpdater.js';
 
 const missing = () => new ApiError(404, 'NOT_FOUND', 'Deployment not found');
 const badTransition = () => new ApiError(409, 'INVALID_TRANSITION', 'Deployment status transition is not allowed');
 async function riskFor(deployment, service) {
   const [openIncidents, rollbackHistory] = await Promise.all([
-    Incident.countDocuments({ owner: deployment.owner, serviceId: deployment.serviceId, status: { $in: ['open', 'investigating'] } }),
+    Incident.countDocuments({ owner: deployment.owner, serviceId: deployment.serviceId, status: { $in: OPEN_INCIDENT_STATUSES } }),
     Deployment.countDocuments({ owner: deployment.owner, serviceId: deployment.serviceId, status: 'rolled_back', _id: { $ne: deployment._id } }),
   ]);
   return calculateRisk({ environment: deployment.environment, changeType: deployment.changeType, serviceHealth: service.status, openIncidents, incompleteChecklist: deployment.checklist.filter((item) => item.mandatory && !item.completed).length, rollbackHistory });
@@ -84,6 +85,7 @@ export async function changeStatus(req, res, next) {
     deployment.risk = await riskFor(deployment, service);
     const updated = await deployment.save();
     await ActivityLog.record({ actor: req.user._id, action: 'deployment.status_changed', entityType: 'Deployment', entityId: updated._id, serviceId: updated.serviceId, metadata: { from: previousStatus, to: updated.status } });
+    if (updated.status === 'rolled_back') await recalculateServiceDeploymentRisks({ serviceId: updated.serviceId, owner: req.user._id });
     res.json({ success: true, data: updated });
   } catch (err) { next(err); }
 }

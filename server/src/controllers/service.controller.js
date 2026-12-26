@@ -3,6 +3,7 @@ import Deployment from '../models/Deployment.js';
 import Incident from '../models/Incident.js';
 import ActivityLog from '../models/ActivityLog.js';
 import { ApiError } from '../utils/ApiError.js';
+import { recalculateServiceDeploymentRisks } from '../services/deploymentRiskUpdater.js';
 
 const notFound = () => new ApiError(404, 'NOT_FOUND', 'Service not found');
 
@@ -70,6 +71,7 @@ export async function updateHealth(req, res, next) {
     ).lean();
     if (!updated) return next(notFound());
     await ActivityLog.record({ actor: req.user._id, action: 'service.health_changed', entityType: 'Service', entityId: updated._id, serviceId: updated._id, metadata: { to: status, healthNote } });
+    await recalculateServiceDeploymentRisks({ serviceId: updated._id, owner: req.user._id });
     res.json({ success: true, data: { status: updated.status, healthNote: updated.healthNote, lastHealthCheckAt: updated.lastHealthCheckAt }, meta: { riskRecalculated: 1 } });
   } catch (err) { next(err); }
 }
