@@ -51,7 +51,38 @@ screenshots/            Genuine UI screenshots for assessment evidence
 
 ## Screenshots
 
-No screenshots are currently included. Follow [screenshots/README.md](screenshots/README.md) to capture genuine Login, Dashboard, Services, Deployment, Incidents, and Activity views from a locally running app.
+| Filename | Screenshot |
+| --- | --- |
+| `01-login.png` | Login page |
+| `02-dashboard.png` | Dashboard |
+| `03-services.png` | Services |
+| `04-deployments.png` | Deployment with 4/4 checklist |
+| `05-incidents.png` | Incident management |
+| `06-activity.png` | Activity feed |
+
+### Login
+
+![ReleaseWatch login page](screenshots/01-login.png)
+
+### Dashboard
+
+![ReleaseWatch dashboard](screenshots/02-dashboard.png)
+
+### Services
+
+![ReleaseWatch services page](screenshots/03-services.png)
+
+### Deployment readiness and risk
+
+![Deployment with completed readiness checklist and risk](screenshots/04-deployments.png)
+
+### Incidents
+
+![ReleaseWatch incident management](screenshots/05-incidents.png)
+
+### Activity feed
+
+![ReleaseWatch activity feed](screenshots/06-activity.png)
 
 ## Prerequisites
 
@@ -140,4 +171,3 @@ Full prerequisites and a manual smoke checklist are in [docs/TESTING.md](docs/TE
 - Deployment lifecycle changes track records only; there is no deployment executor or cloud integration.
 - Risk is a deterministic weighted assessment based on available application data, not a guarantee of release safety.
 - Incident status transitions are explicit, and resolved incidents cannot be reopened through the current API.
-- Screenshots still need to be captured from a locally running application for assessment evidence.
